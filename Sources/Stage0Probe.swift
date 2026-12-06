@@ -51,7 +51,7 @@ final class ProbeAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @MainActor
-final class ProbePeripheral: NSObject, ObservableObject, CBPeripheralManagerDelegate {
+final class ProbePeripheral: NSObject, ObservableObject, @preconcurrency CBPeripheralManagerDelegate {
     static let shared = ProbePeripheral()
 
     @Published private(set) var status = "Starting"
@@ -97,8 +97,9 @@ final class ProbePeripheral: NSObject, ObservableObject, CBPeripheralManagerDele
         _ peripheral: CBPeripheralManager,
         willRestoreState dict: [String: Any]
     ) {
+        let keys = dict.keys.sorted().joined(separator: ",")
         logger.notice(
-            "[STAGE0P] will_restore keys=\(dict.keys.sorted().joined(separator: \",\")) pid=\(getpid())"
+            "[STAGE0P] will_restore keys=\(keys) pid=\(getpid())"
         )
         guard let services = dict[CBPeripheralManagerRestoredStateServicesKey] as? [CBMutableService] else {
             return
