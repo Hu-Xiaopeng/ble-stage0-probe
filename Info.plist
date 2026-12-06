@@ -5,11 +5,11 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>BLE Stage0 Probe</string>
+    <string>Stage 0 Probe</string>
     <key>CFBundleExecutable</key>
     <string>Stage0Probe</string>
     <key>CFBundleIdentifier</key>
-    <string>com.example.ble-stage0-probe</string>
+    <string>com.example.xinghebridge</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -23,7 +23,7 @@
     <key>CFBundleShortVersionString</key>
     <string>1.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>55</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>MinimumOSVersion</key>
