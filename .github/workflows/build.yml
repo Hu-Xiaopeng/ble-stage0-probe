@@ -1,0 +1,54 @@
+name: Build Stage 0 Probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Compile and package
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Payload/Stage0Probe.app"
+          mkdir -p "$APP"
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun swiftc \
+            -parse-as-library \
+            -swift-version 5 \
+            -sdk "$SDK" \
+            -target arm64-apple-ios16.0 \
+            -O \
+            Sources/Stage0Probe.swift \
+            -o "$APP/Stage0Probe" \
+            -framework SwiftUI \
+            -framework UIKit \
+            -framework CoreBluetooth \
+            -framework UserNotifications
+          cp Info.plist "$APP/Info.plist"
+          plutil -lint "$APP/Info.plist"
+          (
+            cd "$RUNNER_TEMP"
+            /usr/bin/ditto -c -k --sequesterRsrc --keepParent \
+              Payload Stage0Probe-unsigned.ipa
+          )
+          unzip -l "$RUNNER_TEMP/Stage0Probe-unsigned.ipa"
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stage0Probe-unsigned-ipa
+          path: ${{ runner.temp }}/Stage0Probe-unsigned.ipa
+          if-no-files-found: error
