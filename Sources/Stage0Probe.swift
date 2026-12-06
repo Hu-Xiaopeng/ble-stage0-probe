@@ -29,6 +29,9 @@ final class ProbeAppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = ProbeNotificationDelegate.shared
         ProbePeripheral.shared.start()
         Task {
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(
+                options: [.alert, .sound, .badge]
+            )
             let settings = await UNUserNotificationCenter.current().notificationSettings()
             logger.notice(
                 "[STAGE0P] launch pid=\(getpid()) auth=\(settings.authorizationStatus.rawValue)"
